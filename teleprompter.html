@@ -1,0 +1,22 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>La voz que queda</title><style>body{margin:0;background:#eee6d5;color:#37473d;font:18px Georgia,serif}main{max-width:750px;margin:auto;padding:20px}h1{font-weight:normal}textarea{width:100%;height:110px;box-sizing:border-box;background:#faf6ec;border:1px solid #b6b09c;padding:12px;font:inherit}button{font:inherit;background:#43594b;color:white;border:0;border-radius:20px;padding:10px 16px;margin:4px}button:disabled{opacity:.4}#screen{height:48vh;overflow:hidden;background:#17221e;color:#f4edda;border-radius:12px;position:relative;text-align:center}#words{white-space:pre-wrap;line-height:1.6;padding:22vh 15px; font-size:32px}label{display:inline-block;margin:8px}audio{width:100%}a{color:#37473d}</style><main><h1>La voz que queda</h1><p>Un espacio para leer, respirar y grabar.</p><textarea id="poem">La vida es un instante.
+
+Un instante que uno atrapa y deja.
+
+Tiene sensaciones,
+cinco sentidos, quizás algunos más.
+
+Con ellos uno ve, mira,
+escucha, toca, siente, aprende.
+
+Se vuelve hombre.
+
+Se vuelve compartir,
+se vuelve dar,
+se vuelve crecer.
+
+Uno recibe. Uno entrega.
+
+Uno va dejando huellas en los demás.
+
+Al final…
+al final, siempre algo queda.</textarea><div><label>Velocidad <input id="speed" type="range" min="8" max="65" value="22"></label><label>Letra <input id="size" type="range" min="22" max="60" value="32"></label></div><div id="screen"><div id="words"></div></div><button id="play">Leer / pausa</button><button id="reset">Reiniciar</button><button id="record">Grabar voz</button><button id="stop" disabled>Terminar</button><p id="status" role="status">Para grabar, abre en Safari desde una página HTTPS y permite el micrófono.</p><audio id="audio" controls hidden></audio><p><a id="save" hidden>Guardar grabación</a></p></main><script>const $=id=>document.getElementById(id);let running=false,pos=0,last=0,rec,stream,chunks=[],url;function update(){$('words').textContent=$('poem').value}update();$('poem').oninput=()=>{update();pos=0;$('screen').scrollTop=0};$('size').oninput=()=>{$('words').style.fontSize=$('size').value+'px'};function tick(t){if(running&&last){pos+=Math.min(t-last,100)*Number($('speed').value)/1000;$('screen').scrollTop=pos;if(pos>=$('screen').scrollHeight-$('screen').clientHeight){running=false}}last=t;requestAnimationFrame(tick)}requestAnimationFrame(tick);$('play').onclick=()=>{running=!running};$('reset').onclick=()=>{running=false;pos=0;$('screen').scrollTop=0};$('record').onclick=async()=>{try{if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder)throw Error('Abre la aplicación en Safari mediante HTTPS.');stream=await navigator.mediaDevices.getUserMedia({audio:true});rec=new MediaRecorder(stream);chunks=[];rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};rec.onstop=()=>{let type=rec.mimeType||chunks[0]?.type||'audio/mp4';let blob=new Blob(chunks,{type});if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(blob);$('audio').src=url;$('audio').hidden=false;$('save').href=url;$('save').download='la-voz-que-queda.'+(type.includes('mp4')?'m4a':type.includes('ogg')?'ogg':'webm');$('save').hidden=false;stream.getTracks().forEach(t=>t.stop());$('status').textContent='Grabación lista. Escúchala y guárdala.'};rec.start();pos=0;$('screen').scrollTop=0;running=true;$('record').disabled=true;$('stop').disabled=false;$('status').textContent='Grabando tu voz…'}catch(e){$('status').textContent=e.message;stream?.getTracks().forEach(t=>t.stop())}};$('stop').onclick=()=>{if(rec?.state==='recording')rec.stop();running=false;$('record').disabled=false;$('stop').disabled=true};</script></html>
